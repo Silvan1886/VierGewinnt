@@ -1,0 +1,23 @@
+.board {
+    display: grid;
+    grid-template-columns: repeat(7, 60px);
+    gap: 5px;
+    background-color: black;
+    padding: 5px;
+    width: max-content;
+}
+
+.field {
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    border-radius: 50%;
+}
+
+.red {
+    background-color: red;
+}
+
+.blue {
+    background-color: deepskyblue;
+}
