@@ -1,73 +1,48 @@
-// =================== Constants ===================
-
-let state = {
-    board: [
-        ["", "", "", "", "", "", ""],
-        ["", "", "", "", "", "", ""],
-        ["", "", "", "", "", "", ""],
-        ["", "", "", "", "", "", ""],
-        ["", "", "", "", "", "", ""],
-        ["", "", "", "", "", "", ""]
-    ]
+const state = {
+    board: [],
+    currentPlayer: "red"
 }
 
-// =================== Functions ===================
-// Note Loric Hofmann 06.11.2026: Aus Prakikumsfolien
-function elt(type, attrs, ...children) {
-    let node = document.createElement(type)
-
-    Object.keys(attrs).forEach(key => {
-        node.setAttribute(key, attrs[key])
-    })
-
-    for (let child of children) {
-        if (typeof child != "string")
-            node.appendChild(child)
-        else
-            node.appendChild(document.createTextNode(child))
-    }
-
-    return node
+function newGame() {
+    state.board = Array.from({length: 6}, () => Array(7).fill(""))
+    state.currentPlayer = "red"
+    showBoard()
 }
 
-function showBoard() {
-    let board = document.querySelector(".board")
-
-    board.innerHTML = ""
-
-    for (let row = 0; row < 6; row++) {
-        for (let col = 0; col < 7; col++) {
-
-            let field = elt("div", {class: "field"})
-
-            if (state.board[row][col] == "r") {
-                field.classList.add("red")
-            }
-
-            if (state.board[row][col] == "b") {
-                field.classList.add("blue")
-            }
-
-            board.appendChild(field)
+function playColumn(col) {
+    // Search from the bottom so the piece lands on the stack.
+    for (let row = state.board.length - 1; row >= 0; row--) {
+        if (state.board[row][col] === "") {
+            state.board[row][col] = state.currentPlayer
+            state.currentPlayer = state.currentPlayer === "red" ? "blue" : "red"
+            showBoard()
+            return
         }
     }
 }
 
+function showBoard() {
+    const board = document.querySelector(".board")
+    board.innerHTML = ""
 
-// =================== Executed Code ===================
-showBoard()
+    for (const row of state.board) {
+        row.forEach((color, col) => {
+            const field = document.createElement("div")
+            field.className = "field"
+            field.addEventListener("click", () => playColumn(col))
 
-setInterval(function() {
+            if (color) {
+                const piece = document.createElement("div")
+                piece.classList.add("piece", color)
+                field.appendChild(piece)
+            }
+            board.appendChild(field)
+        })
+    }
 
-    let row = Math.floor(Math.random() * 6)
-    let col = Math.floor(Math.random() * 7)
+    document.querySelector("#turn").textContent =
+        state.currentPlayer === "red" ? "Rot ist am Zug." : "Blau ist am Zug."
+}
 
-    let colors = ["", "r", "b"]
-
-    let random = Math.floor(Math.random() * 3)
-
-    state.board[row][col] = colors[random]
-
-    showBoard()
-
-}, 1000)
+document.querySelector("#new-game").addEventListener("click", newGame)
+newGame()
