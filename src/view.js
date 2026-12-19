@@ -1,8 +1,8 @@
-export function h(tag, props, ...children) {
+function h(tag, props, ...children) {
     return [tag, props, ...children]
 }
 
-export function render(vnode) {
+function render(vnode) {
     if (vnode == null || vnode === false) return document.createTextNode("")
     if (typeof vnode !== "object") return document.createTextNode(String(vnode))
 
@@ -50,7 +50,7 @@ function applyProps(el, props) {
 
 // --- Components -------------------------------------------------------------
 
-export function Board(game, onColumnClick) {
+function Board(game, onColumnClick) {
     const fields = game.board
         .map((row) => row.map((color, col) => Field(color, () => onColumnClick(col))))
         .flat()
@@ -66,7 +66,7 @@ function Field(color, onClick) {
     )
 }
 
-export function Status(game) {
+function Status(game) {
     let text
     if (game.winner === "draw") {
         text = "Unentschieden!"

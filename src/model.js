@@ -1,7 +1,7 @@
-export const ROWS = 6
-export const COLS = 7
+const ROWS = 6
+const COLS = 7
 
-export function createGame() {
+function createGame() {
     return {
         board: emptyBoard(),
         currentPlayer: "red",
@@ -13,11 +13,11 @@ function emptyBoard() {
     return Array.from({ length: ROWS }, () => Array(COLS).fill(null))
 }
 
-export function otherPlayer(player) {
+function otherPlayer(player) {
     return player === "red" ? "blue" : "red"
 }
 
-export function drop(game, col) {
+function drop(game, col) {
     if (game.winner || col < 0 || col >= COLS) return null
 
     for (let row = ROWS - 1; row >= 0; row--) {
@@ -43,7 +43,7 @@ export function drop(game, col) {
     return null // column is full
 }
 
-export function checkWin(board, row, col, player) {
+function checkWin(board, row, col, player) {
     const directions = [
         [0, 1],
         [1, 0],
@@ -80,6 +80,6 @@ function matches(board, row, col, player) {
     )
 }
 
-export function isFull(board) {
+function isFull(board) {
     return board.every((row) => row.every((cell) => cell !== null))
 }

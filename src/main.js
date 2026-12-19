@@ -1,6 +1,3 @@
-import { createGame, drop } from "./model.js"
-import { render, h, Board, Status } from "./view.js"
-
 const STORAGE_KEY = "vier-gewinnt"
 
 const saved = load()
