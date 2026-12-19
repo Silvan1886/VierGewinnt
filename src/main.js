@@ -1,8 +1,5 @@
-const STORAGE_KEY = "vier-gewinnt"
-
-const saved = load()
-let game = saved?.game ?? createGame()
-let history = saved?.history ?? []
+let game = createGame()
+let history = []
 
 function onColumnClick(col) {
     const next = drop(game, col)
@@ -10,21 +7,19 @@ function onColumnClick(col) {
 
     history.push(game)
     game = next
-    save()
     mount()
+    animateDrop(col)
 }
 
 function onUndo() {
     if (history.length === 0) return
     game = history.pop()
-    save()
     mount()
 }
 
 function onNewGame() {
     game = createGame()
     history = []
-    save()
     mount()
 }
 
@@ -50,23 +45,6 @@ function App() {
 
 function mount() {
     document.querySelector("#app").replaceChildren(render(App()))
-}
-
-function save() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ game, history }))
-    } catch {
-        // Storage unavailable (e.g. private mode) — keep playing without persistence.
-    }
-}
-
-function load() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY)
-        return raw ? JSON.parse(raw) : null
-    } catch {
-        return null
-    }
 }
 
 mount()

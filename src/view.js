@@ -51,18 +51,37 @@ function applyProps(el, props) {
 // --- Components -------------------------------------------------------------
 
 function Board(game, onColumnClick) {
-    const fields = game.board
-        .map((row) => row.map((color, col) => Field(color, () => onColumnClick(col))))
-        .flat()
-
-    return h("div", { class: "board" }, fields)
+    const line = game.winner && game.winner !== "draw" ? findWinningLine(game.board, game.winner) : []
+    const columns = []
+    for (let col = 0; col < COLS; col++) {
+        const landingRow = game.winner ? -1 : game.board.findLastIndex(row => row[col] === null)
+        const fields = game.board.map((row, index) =>
+            Field(row[col], line.includes(index * COLS + col), index === landingRow ? game.currentPlayer : null)
+        )
+        columns.push(h("div", { class: "column", onclick: () => onColumnClick(col) }, fields))
+    }
+    return h("div", { class: "board" }, columns)
 }
 
-function Field(color, onClick) {
+function Field(color, winning, preview) {
     return h(
         "div",
-        { class: "field", onclick: onClick },
-        color ? h("div", { class: `piece ${color}` }) : null,
+        { class: "field" },
+        color ? h("div", { class: `piece ${color}${winning ? " winning" : ""}` }) : null,
+        preview ? h("div", { class: "preview " + preview }) : null,
+    )
+}
+
+function animateDrop(col) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    // The first piece from the top is the one that just landed.
+    const board = document.querySelector(".board")
+    const piece = board.children[col].querySelector(".piece")
+    const startY = board.getBoundingClientRect().top - piece.getBoundingClientRect().bottom
+    piece.animate(
+        [{ transform: `translateY(${startY}px)` }, { transform: "translateY(0)" }],
+        { duration: 280, easing: "ease-in" }
     )
 }
 
@@ -75,5 +94,6 @@ function Status(game) {
     } else {
         text = game.currentPlayer === "red" ? "Rot ist am Zug." : "Blau ist am Zug."
     }
-    return h("p", { id: "turn", role: "status" }, text)
+    const marker = game.winner === "draw" ? null : h("span", { class: "marker " + game.currentPlayer })
+    return h("p", { id: "turn", role: "status" }, marker, text)
 }

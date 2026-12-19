@@ -27,7 +27,7 @@ function drop(game, col) {
         const player = game.currentPlayer
         board[row][col] = player
 
-        const winner = checkWin(board, row, col, player)
+        const winner = findWinningLine(board, player).length
             ? player
             : isFull(board)
                 ? "draw"
@@ -43,7 +43,7 @@ function drop(game, col) {
     return null // column is full
 }
 
-function checkWin(board, row, col, player) {
+function findWinningLine(board, player) {
     const directions = [
         [0, 1],
         [1, 0],
@@ -51,23 +51,22 @@ function checkWin(board, row, col, player) {
         [1, -1],
     ]
 
-    for (const [dr, dc] of directions) {
-        let count = 1
-
-        for (let step = 1; step < 4; step++) {
-            if (matches(board, row + dr * step, col + dc * step, player)) count++
-            else break
+    for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+            if (board[row][col] !== player) continue
+            for (const [dr, dc] of directions) {
+                const line = []
+                for (let step = 0; step < 4; step++) {
+                    const r = row + dr * step
+                    const c = col + dc * step
+                    if (!matches(board, r, c, player)) break
+                    line.push(r * COLS + c)
+                }
+                if (line.length === 4) return line
+            }
         }
-
-        for (let step = 1; step < 4; step++) {
-            if (matches(board, row - dr * step, col - dc * step, player)) count++
-            else break
-        }
-
-        if (count >= 4) return true
     }
-
-    return false
+    return []
 }
 
 function matches(board, row, col, player) {
